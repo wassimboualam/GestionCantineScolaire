@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using GestionCantine.Data;
 using GestionCantine.Models;
+using ObjectDumper;
+using GestionCantineScolaire.Utilities;
 
 namespace GestionCantine.Controllers
 {
@@ -38,6 +40,7 @@ namespace GestionCantine.Controllers
         // ── CREATE GET ────────────────────────────────────────────
         public async Task<IActionResult> Create(int? repasId)
         {
+
             ViewBag.Enfants = new SelectList(
                 await _context.Enfants
                     .Include(e => e.Compte)
@@ -50,8 +53,9 @@ namespace GestionCantine.Controllers
             ViewBag.Repas = new SelectList(
                 await _context.Repas
                     .Where(r => r.Statut == StatutRepas.Disponible)
+                    .Select(r => new Dictionary<string, object> { {"Id", r.Id}, {"Text", r.Nom+" | " +r.Prix+" dh"} })
                     .ToListAsync(),
-                "Id", "Nom");
+                "Id", "Text");
 
             var commande = new Commande { DateCommande = DateTime.Today };
 
@@ -74,6 +78,9 @@ namespace GestionCantine.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Commande commande)
         {
+            ConsoleUtils.Dump(commande, "commande");
+
+
             if (ModelState.IsValid)
             {
                 // Règle 1: repas doit être disponible
@@ -120,6 +127,7 @@ namespace GestionCantine.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
+            ViewBag.HasFailed = true;
             await RechargerViewBags(commande);
             return View(commande);
         }

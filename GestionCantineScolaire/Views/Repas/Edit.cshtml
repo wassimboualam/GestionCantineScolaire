@@ -1,0 +1,87 @@
+﻿@model GestionCantine.Models.Repas
+@{
+    ViewData["Title"] = "Modifier — " + Model.Nom;
+}
+
+<div class="max-w-2xl mx-auto">
+    <div class="mb-6">
+        <a href="/Repas/Details/@Model.Id" class="text-sm text-gray-400 hover:text-gray-600 transition">← Retour aux détails</a>
+        <h1 class="text-2xl font-semibold text-gray-800 mt-1">Modifier le repas</h1>
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+        <form asp-action="Edit" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm"></div>
+
+            <div class="mb-4">
+                <label asp-for="Nom" class="block text-sm font-medium text-gray-700 mb-1"></label>
+                <input asp-for="Nom"
+                       class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cantine-500" />
+                <span asp-validation-for="Nom" class="text-xs text-red-500 mt-1 block"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Description" class="block text-sm font-medium text-gray-700 mb-1"></label>
+                <textarea asp-for="Description" rows="2"
+                          class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cantine-500"></textarea>
+                <span asp-validation-for="Description" class="text-xs text-red-500 mt-1 block"></span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label asp-for="Prix" class="block text-sm font-medium text-gray-700 mb-1"></label>
+                    <div class="relative">
+                        <input asp-for="Prix" type="number" step="0.01" min="0.01"
+                               class="w-full border border-gray-200 rounded-lg px-3 py-2 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-cantine-500" />
+                        <span class="absolute right-3 top-2 text-gray-400 text-sm">Dh</span>
+                    </div>
+                    <span asp-validation-for="Prix" class="text-xs text-red-500 mt-1 block"></span>
+                </div>
+                <div>
+                    <label asp-for="DateRepas" class="block text-sm font-medium text-gray-700 mb-1"></label>
+                    <input asp-for="DateRepas" type="date"
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cantine-500" />
+                    <span asp-validation-for="DateRepas" class="text-xs text-red-500 mt-1 block"></span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div>
+                    <label asp-for="FournisseurId" class="block text-sm font-medium text-gray-700 mb-1"></label>
+                    <select asp-for="FournisseurId" asp-items="ViewBag.Fournisseurs"
+                            class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cantine-500">
+                    </select>
+                    <span asp-validation-for="FournisseurId" class="text-xs text-red-500 mt-1 block"></span>
+                </div>
+                <div>
+                    <label asp-for="Statut" class="block text-sm font-medium text-gray-700 mb-1"></label>
+                    <select asp-for="Statut"
+                            asp-items="Html.GetEnumSelectList<GestionCantine.Models.StatutRepas>()"
+                            class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cantine-500">
+                    </select>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <button type="submit"
+                        class="bg-cantine-500 hover:bg-cantine-700 text-white text-sm font-medium px-5 py-2 rounded-lg transition">
+                    Enregistrer les modifications
+                </button>
+                <a href="/Repas/Details/@Model.Id"
+                   class="text-sm text-gray-500 hover:text-gray-700 px-3 py-2 rounded-lg hover:bg-gray-100 transition">
+                    Annuler
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

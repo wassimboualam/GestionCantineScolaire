@@ -1,0 +1,85 @@
+﻿@model IEnumerable<GestionCantine.Models.Commande>
+@{
+    ViewData["Title"] = "Commandes";
+}
+
+<div class="flex items-center justify-between mb-6">
+    <div>
+        <h1 class="text-2xl font-semibold text-gray-800">Commandes</h1>
+        <p class="text-sm text-gray-500 mt-0.5">@Model.Count() commandes enregistrées</p>
+    </div>
+    <a href="/Commande/Create"
+       class="bg-cantine-500 hover:bg-cantine-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
+        + Nouvelle commande
+    </a>
+</div>
+
+<div class="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+    <table class="w-full text-sm">
+        <thead class="bg-gray-50 border-b border-gray-200">
+            <tr>
+                <th class="text-left px-4 py-3 font-medium text-gray-600">Date</th>
+                <th class="text-left px-4 py-3 font-medium text-gray-600">Enfant</th>
+                <th class="text-left px-4 py-3 font-medium text-gray-600">Repas</th>
+                <th class="text-left px-4 py-3 font-medium text-gray-600">Montant</th>
+                <th class="text-left px-4 py-3 font-medium text-gray-600">Statut</th>
+                <th class="px-4 py-3"></th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+            @foreach (var commande in Model)
+            {
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-4 py-3 text-gray-600">
+                        @commande.DateCommande.ToString("dd/MM/yyyy")
+                    </td>
+                    <td class="px-4 py-3">
+                        <div class="font-medium text-gray-800">@commande.Enfant?.NomComplet</div>
+                        <div class="text-xs text-gray-400">@commande.Enfant?.Parent?.NomComplet</div>
+                    </td>
+                    <td class="px-4 py-3 text-gray-600">@commande.Repas?.Nom</td>
+                    <td class="px-4 py-3 font-medium">@commande.Montant.ToString("F2") Dh</td>
+                    <td class="px-4 py-3">
+                        @{
+                            var (cls, label) = commande.Statut switch
+                            {
+                                GestionCantine.Models.StatutCommande.Payee => ("bg-green-100 text-green-800", "Payée"),
+                                GestionCantine.Models.StatutCommande.EnAttente => ("bg-yellow-100 text-yellow-800", "En attente"),
+                                GestionCantine.Models.StatutCommande.Annulee => ("bg-red-100 text-red-800", "Annulée"),
+                                _ => ("bg-gray-100 text-gray-600", "—")
+                            };
+                        }
+                        <span class="px-2 py-0.5 rounded-full text-xs font-medium @cls">@label</span>
+                    </td>
+                    <td class="px-4 py-3">
+                        <div class="flex items-center gap-2 justify-end">
+                            <a href="/Commande/Details/@commande.Id"
+                               class="text-xs px-2.5 py-1 rounded border border-gray-200 hover:bg-gray-100 transition">
+                                Détails
+                            </a>
+                            @if (commande.Statut != GestionCantine.Models.StatutCommande.Annulee)
+                            {
+                                <form method="post" action="/Commande/Annuler/@commande.Id"
+                                      onsubmit="return confirm('Annuler cette commande?')">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit"
+                                            class="text-xs px-2.5 py-1 rounded border border-red-200 text-red-600 hover:bg-red-50 transition">
+                                        Annuler
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-12 text-gray-400">
+            <div class="text-4xl mb-2"> </div>
+            <p class="text-sm">Aucune commande pour l'instant.</p>
+        </div>
+    }
+</div>

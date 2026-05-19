@@ -1,0 +1,171 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Cantine Scolaire</title>
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+    <!-- Inter font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <script>
+        tailwind.config = {
+        theme: {
+        extend: {
+        colors: {
+        cantine: {
+        50:  '#E8F8F2',
+        100: '#C3EDD9',
+        200: '#9AE0C0',
+        500: '#1D9E75',
+        700: '#0F6E56',
+        900: '#04342C'
+        }
+        }
+        }
+        }
+        }
+    </script>
+
+    <style>
+        body {
+        font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 min-h-screen flex flex-col">
+
+    <!-- TOP NAVBAR -->
+    <nav class="bg-cantine-700 shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex items-center justify-between h-16">
+
+                <!-- Logo -->
+                <a href="/" class="flex items-center gap-3 group">
+                    <div class="w-9 h-9 bg-white/15 rounded-xl flex items-center justify-center group-hover:bg-white/25 transition">
+                        <i class="fa-solid fa-utensils text-white text-sm"></i>
+                    </div>
+                    <div>
+                        <div class="text-white font-semibold text-base leading-tight">CantineApp</div>
+                        <div class="text-white/50 text-xs leading-tight">Gestion Cantine Scolaire</div>
+                    </div>
+                </a>
+
+                <!-- Nav Links -->
+                <div class="flex items-center gap-1">
+
+                    @{
+                        var ctrl = ViewContext.RouteData.Values["controller"]?.ToString();
+                        string NavCls(string c) => ctrl == c
+                            ? "flex items-center gap-2 px-3 py-2 rounded-lg text-sm bg-white/15 text-white font-medium"
+                            : "flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-white/80 hover:text-white hover:bg-white/10 transition-all";
+                    }
+
+                    <a href="/" class="@NavCls("Home")">
+                        <i class="fa-solid fa-house w-4 text-center"></i> Tableau de bord
+                    </a>
+                    <a href="/Enfant" class="@NavCls("Enfant")">
+                        <i class="fa-solid fa-child w-4 text-center"></i> Enfants
+                    </a>
+                    <a href="/Repas" class="@NavCls("Repas")">
+                        <i class="fa-solid fa-bowl-food w-4 text-center"></i> Repas
+                    </a>
+                    <a href="/Commande" class="@NavCls("Commande")">
+                        <i class="fa-solid fa-cart-shopping w-4 text-center"></i> Commandes
+                    </a>
+                    <a href="/Fournisseur" class="@NavCls("Fournisseur")">
+                        <i class="fa-solid fa-truck w-4 text-center"></i> Fournisseurs
+                    </a>
+                    <a href="/Parent" class="@NavCls("Parent")">
+                        <i class="fa-solid fa-users w-4 text-center"></i> Parents
+                    </a>
+                </div>
+
+                <!-- Admin badge -->
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-white/15 rounded-full flex items-center justify-center">
+                        <i class="fa-solid fa-user text-white text-xs"></i>
+                    </div>
+                    <span class="text-white/70 text-sm">Admin</span>
+                </div>
+
+            </div>
+        </div>
+    </nav>
+
+    <!-- TOAST NOTIFICATIONS -->
+    @if (TempData["Success"] != null)
+    {
+        <div id="toast-success"
+             class="fixed top-4 right-4 z-50 flex items-center gap-3 bg-white border border-green-200 shadow-xl px-4 py-3 rounded-xl max-w-sm">
+            <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
+                <i class="fa-solid fa-check text-green-600 text-sm"></i>
+            </div>
+            <div class="flex-1">
+                <p class="text-xs font-semibold text-gray-700 mb-0.5">Succès</p>
+                <p class="text-sm text-gray-500">@TempData["Success"]</p>
+            </div>
+            <button onclick="document.getElementById('toast-success').remove()"
+                    class="text-gray-300 hover:text-gray-500 transition ml-1">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div id="toast-error"
+             class="fixed top-4 right-4 z-50 flex items-center gap-3 bg-white border border-red-200 shadow-xl px-4 py-3 rounded-xl max-w-sm">
+            <div class="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center flex-shrink-0">
+                <i class="fa-solid fa-triangle-exclamation text-red-500 text-sm"></i>
+            </div>
+            <div class="flex-1">
+                <p class="text-xs font-semibold text-gray-700 mb-0.5">Erreur</p>
+                <p class="text-sm text-gray-500">@TempData["Error"]</p>
+            </div>
+            <button onclick="document.getElementById('toast-error').remove()"
+                    class="text-gray-300 hover:text-gray-500 transition ml-1">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+    }
+
+    <!-- MAIN CONTENT -->
+    <main class="max-w-7xl mx-auto px-4 py-6 w-full flex-1">
+        @RenderBody()
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-gray-100 bg-white mt-auto">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+            <p class="text-xs text-gray-400 flex items-center gap-1.5">
+                <i class="fa-solid fa-utensils"></i>
+                CantineApp · Gestion Cantine Scolaire
+            </p>
+            <p class="text-xs text-gray-400">ASP.NET Core MVC · Entity Framework · Tailwind CSS</p>
+        </div>
+    </footer>
+
+    <!-- Auto-hide toast 4s -->
+    <script>
+        setTimeout(() => {
+        ['toast-success', 'toast-error'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+        el.style.transition = 'opacity 0.5s ease';
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 500);
+        }
+        });
+        }, 4000);
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

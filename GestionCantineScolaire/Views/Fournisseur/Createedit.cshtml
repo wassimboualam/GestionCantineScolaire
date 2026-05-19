@@ -1,0 +1,99 @@
+﻿@model GestionCantine.Models.Fournisseur
+@{
+    var isEdit = Model.Id != 0;
+    ViewData["Title"] = isEdit ? "Modifier — " + Model.Nom : "Nouveau fournisseur";
+}
+
+<div class="max-w-2xl mx-auto">
+    <div class="mb-6">
+        <a href="@(isEdit ? "/Fournisseur/Details/" + Model.Id : "/Fournisseur")"
+           class="text-sm text-gray-400 hover:text-gray-600 transition">← Retour</a>
+        <h1 class="text-2xl font-semibold text-gray-800 mt-1">
+            @(isEdit ? "Modifier le fournisseur" : "Nouveau fournisseur")
+        </h1>
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+        <form asp-action="@(isEdit ? "Edit" : "Create")" method="post">
+            @Html.AntiForgeryToken()
+            @if (isEdit)
+            {
+                <input type="hidden" asp-for="Id" />
+            }
+
+            <div asp-validation-summary="ModelOnly"
+                 class="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm"></div>
+
+            <!-- Nom -->
+            <div class="mb-4">
+                <label asp-for="Nom" class="block text-sm font-medium text-gray-700 mb-1"></label>
+                <input asp-for="Nom"
+                       class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cantine-500"
+                       placeholder="Ex: Sarl AlFarida" />
+                <span asp-validation-for="Nom" class="text-xs text-red-500 mt-1 block"></span>
+            </div>
+
+            <!-- Téléphone + Email -->
+            <div class="grid grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label asp-for="Telephone" class="block text-sm font-medium text-gray-700 mb-1"></label>
+                    <input asp-for="Telephone"
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cantine-500"
+                           placeholder="06XXXXXXXX" />
+                    <span asp-validation-for="Telephone" class="text-xs text-red-500 mt-1 block"></span>
+                </div>
+                <div>
+                    <label asp-for="Email" class="block text-sm font-medium text-gray-700 mb-1"></label>
+                    <input asp-for="Email" type="email"
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cantine-500"
+                           placeholder="contact@fournisseur.ma" />
+                    <span asp-validation-for="Email" class="text-xs text-red-500 mt-1 block"></span>
+                </div>
+            </div>
+
+            <!-- Adresse -->
+            <div class="mb-4">
+                <label asp-for="Adresse" class="block text-sm font-medium text-gray-700 mb-1"></label>
+                <input asp-for="Adresse"
+                       class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cantine-500"
+                       placeholder="Ex: Rue Hassan II, Rabat" />
+                <span asp-validation-for="Adresse" class="text-xs text-red-500 mt-1 block"></span>
+            </div>
+
+            <!-- Produits + Statut -->
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div>
+                    <label asp-for="Produits" class="block text-sm font-medium text-gray-700 mb-1"></label>
+                    <input asp-for="Produits"
+                           class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cantine-500"
+                           placeholder="Ex: Viandes & volailles" />
+                    <span asp-validation-for="Produits" class="text-xs text-red-500 mt-1 block"></span>
+                </div>
+                <div>
+                    <label asp-for="Statut" class="block text-sm font-medium text-gray-700 mb-1"></label>
+                    <select asp-for="Statut"
+                            asp-items="Html.GetEnumSelectList<GestionCantine.Models.StatutFournisseur>()"
+                            class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cantine-500">
+                    </select>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <button type="submit"
+                        class="bg-cantine-500 hover:bg-cantine-700 text-white text-sm font-medium px-5 py-2 rounded-lg transition">
+                    @(isEdit ? "Enregistrer les modifications" : "Enregistrer")
+                </button>
+                <a href="@(isEdit ? "/Fournisseur/Details/" + Model.Id : "/Fournisseur")"
+                   class="text-sm text-gray-500 hover:text-gray-700 px-3 py-2 rounded-lg hover:bg-gray-100 transition">
+                    Annuler
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

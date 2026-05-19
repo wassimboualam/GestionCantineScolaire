@@ -1,0 +1,145 @@
+﻿@model GestionCantine.Models.Enfant
+@{
+    ViewData["Title"] = "Détails — " + Model.NomComplet;
+    var statut = Model.Compte?.Statut ?? "—";
+    var soldeCls = statut switch
+    {
+        "OK" => "bg-green-100 text-green-800",
+        "Faible" => "bg-yellow-100 text-yellow-800",
+        "Vide" => "bg-red-100 text-red-800",
+        _ => "bg-gray-100 text-gray-600"
+    };
+}
+
+<div class="max-w-3xl mx-auto">
+
+    <div class="mb-6 flex items-center justify-between">
+        <div>
+            <a href="/Enfant" class="text-sm text-gray-400 hover:text-gray-600 transition">← Retour à la liste</a>
+            <h1 class="text-2xl font-semibold text-gray-800 mt-1">@Model.NomComplet</h1>
+        </div>
+        <a href="/Enfant/Edit/@Model.Id"
+           class="text-sm border border-blue-200 text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg transition">
+            Modifier
+        </a>
+    </div>
+
+    <div class="grid grid-cols-3 gap-4 mb-4">
+
+        <!-- Infos personnelles -->
+        <div class="col-span-2 bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+            <h2 class="text-sm font-medium text-gray-500 mb-4 uppercase tracking-wide">Informations</h2>
+            <dl class="space-y-3 text-sm">
+                <div class="flex justify-between">
+                    <dt class="text-gray-500">Prénom</dt>
+                    <dd class="font-medium text-gray-800">@Model.Prenom</dd>
+                </div>
+                <div class="flex justify-between">
+                    <dt class="text-gray-500">Nom</dt>
+                    <dd class="font-medium text-gray-800">@Model.Nom</dd>
+                </div>
+                <div class="flex justify-between">
+                    <dt class="text-gray-500">Date de naissance</dt>
+                    <dd class="font-medium text-gray-800">@Model.DateNaissance.ToString("dd/MM/yyyy") (@Model.Age ans)</dd>
+                </div>
+                <div class="flex justify-between">
+                    <dt class="text-gray-500">Classe</dt>
+                    <dd class="font-medium text-gray-800">@Model.Classe</dd>
+                </div>
+                <div class="flex justify-between">
+                    <dt class="text-gray-500">Parent</dt>
+                    <dd class="font-medium text-gray-800">@Model.Parent?.NomComplet</dd>
+                </div>
+                @if (!string.IsNullOrEmpty(Model.Allergies))
+                {
+                    <div class="pt-2 border-t border-gray-100">
+                        <dt class="text-gray-500 mb-1">Allergies / Remarques</dt>
+                        <dd class="text-orange-700 bg-orange-50 border border-orange-100 rounded-lg px-3 py-2 text-xs">
+                            ⚠️ @Model.Allergies
+                        </dd>
+                    </div>
+                }
+            </dl>
+        </div>
+
+        <!-- Compte / Solde -->
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 flex flex-col">
+            <h2 class="text-sm font-medium text-gray-500 mb-4 uppercase tracking-wide">Compte</h2>
+
+            <div class="text-3xl font-semibold text-gray-800 mb-1">
+                @Model.Compte?.Solde.ToString("F2") <span class="text-base font-normal text-gray-400">Dh</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-xs font-medium w-fit mb-4 @soldeCls">@statut</span>
+
+            @if (Model.Compte?.DerniereRecharge != null)
+            {
+                <p class="text-xs text-gray-400 mb-4">
+                    Dernière recharge: @Model.Compte.DerniereRecharge.Value.ToString("dd/MM/yyyy")
+                </p>
+            }
+
+            <!-- Formulaire recharge -->
+            <div class="mt-auto border-t border-gray-100 pt-4">
+                <p class="text-xs text-gray-500 mb-2 font-medium">Recharger le compte</p>
+                <form method="post" action="/Enfant/Recharger" class="flex gap-2">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="enfantId" value="@Model.Id" />
+                    <input type="number" name="montant" min="1" step="0.01" placeholder="Montant"
+                           class="flex-1 border border-gray-200 rounded-lg px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-cantine-500" />
+                    <button type="submit"
+                            class="bg-cantine-500 hover:bg-cantine-700 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition whitespace-nowrap">
+                        + Recharger
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dernières commandes -->
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-sm font-medium text-gray-500 uppercase tracking-wide">Dernières commandes</h2>
+            <a href="/Enfant/Historique/@Model.Id"
+               class="text-xs text-cantine-500 hover:underline">Voir tout →</a>
+        </div>
+
+        @if (Model.Commandes != null && Model.Commandes.Any())
+        {
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="text-left text-xs text-gray-400 border-b border-gray-100">
+                        <th class="pb-2">Date</th>
+                        <th class="pb-2">Repas</th>
+                        <th class="pb-2">Montant</th>
+                        <th class="pb-2">Statut</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-50">
+                    @foreach (var c in Model.Commandes.Take(5))
+                    {
+                        var (cls2, lbl) = c.Statut switch
+                        {
+                            GestionCantine.Models.StatutCommande.Payee => ("bg-green-100 text-green-800", "Payée"),
+                            GestionCantine.Models.StatutCommande.EnAttente => ("bg-yellow-100 text-yellow-800", "En attente"),
+                            GestionCantine.Models.StatutCommande.Annulee => ("bg-red-100 text-red-800", "Annulée"),
+                            _ => ("bg-gray-100 text-gray-600", "—")
+                        };
+                        <tr>
+                            <td class="py-2 text-gray-500">@c.DateCommande.ToString("dd/MM")</td>
+                            <td class="py-2 text-gray-800">@c.Repas?.Nom</td>
+                            <td class="py-2 text-gray-800">@c.Montant.ToString("F2") Dh</td>
+                            <td class="py-2">
+                                <span class="px-2 py-0.5 rounded-full text-xs font-medium @cls2">@lbl</span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p class="text-sm text-gray-400 text-center py-6">Aucune commande pour cet enfant.</p>
+        }
+    </div>
+
+</div>

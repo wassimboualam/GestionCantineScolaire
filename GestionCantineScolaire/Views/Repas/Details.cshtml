@@ -1,0 +1,122 @@
+﻿@model GestionCantine.Models.Repas
+@{
+    ViewData["Title"] = "Repas — " + Model.Nom;
+    var (statusCls, statusLabel) = Model.Statut switch
+    {
+        GestionCantine.Models.StatutRepas.Disponible => ("bg-green-100 text-green-800 border-green-200", "Disponible"),
+        GestionCantine.Models.StatutRepas.Indisponible => ("bg-red-100 text-red-800 border-red-200", "Indisponible"),
+        GestionCantine.Models.StatutRepas.Programme => ("bg-yellow-100 text-yellow-800 border-yellow-200", "Programmé"),
+        _ => ("bg-gray-100 text-gray-600 border-gray-200", "—")
+    };
+}
+
+<div class="max-w-3xl mx-auto">
+
+    <div class="mb-6 flex items-center justify-between">
+        <div>
+            <a href="/Repas" class="text-sm text-gray-400 hover:text-gray-600 transition">← Retour à la liste</a>
+            <h1 class="text-2xl font-semibold text-gray-800 mt-1">@Model.Nom</h1>
+        </div>
+        <div class="flex items-center gap-2">
+            <span class="px-3 py-1 rounded-full text-sm font-medium border @statusCls">@statusLabel</span>
+            <a href="/Repas/Edit/@Model.Id"
+               class="text-sm border border-blue-200 text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg transition">
+                Modifier
+            </a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-3 gap-4 mb-4">
+
+        <!-- Infos repas -->
+        <div class="col-span-2 bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+            <h2 class="text-xs font-medium text-gray-400 uppercase tracking-wide mb-4">Informations</h2>
+            <dl class="space-y-3 text-sm">
+                <div class="flex justify-between">
+                    <dt class="text-gray-500">Nom</dt>
+                    <dd class="font-medium text-gray-800">@Model.Nom</dd>
+                </div>
+                @if (!string.IsNullOrEmpty(Model.Description))
+                {
+                    <div class="flex justify-between">
+                        <dt class="text-gray-500">Description</dt>
+                        <dd class="text-gray-700">@Model.Description</dd>
+                    </div>
+                }
+                <div class="flex justify-between">
+                    <dt class="text-gray-500">Date du repas</dt>
+                    <dd class="font-medium text-gray-800">@Model.DateRepas.ToString("dd/MM/yyyy")</dd>
+                </div>
+                <div class="flex justify-between">
+                    <dt class="text-gray-500">Fournisseur</dt>
+                    <dd class="font-medium text-gray-800">
+                        <a href="/Fournisseur/Details/@Model.FournisseurId"
+                           class="text-cantine-500 hover:underline">
+                            @Model.Fournisseur?.Nom
+                        </a>
+                    </dd>
+                </div>
+            </dl>
+        </div>
+
+        <!-- Prix + action -->
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 flex flex-col">
+            <h2 class="text-xs font-medium text-gray-400 uppercase tracking-wide mb-4">Prix</h2>
+            <div class="text-3xl font-semibold text-gray-800 mb-1">
+                @Model.Prix.ToString("F2") <span class="text-base font-normal text-gray-400">Dh</span>
+            </div>
+            <p class="text-xs text-gray-400 mb-4">@Model.Commandes?.Count() commandes passées</p>
+
+            @if (Model.Statut == GestionCantine.Models.StatutRepas.Disponible)
+            {
+                <a href="/Repas/Commander/@Model.Id"
+                   class="mt-auto bg-cantine-500 hover:bg-cantine-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition text-center">
+                    Commander ce repas
+                </a>
+            }
+        </div>
+    </div>
+
+    <!-- Commandes liées -->
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+        <h2 class="text-xs font-medium text-gray-400 uppercase tracking-wide mb-4">Commandes liées</h2>
+
+        @if (Model.Commandes != null && Model.Commandes.Any())
+        {
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="text-left text-xs text-gray-400 border-b border-gray-100">
+                        <th class="pb-2">Enfant</th>
+                        <th class="pb-2">Date</th>
+                        <th class="pb-2">Montant</th>
+                        <th class="pb-2">Statut</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-50">
+                    @foreach (var c in Model.Commandes)
+                    {
+                        var (cls2, lbl) = c.Statut switch
+                        {
+                            GestionCantine.Models.StatutCommande.Payee => ("bg-green-100 text-green-800", "Payée"),
+                            GestionCantine.Models.StatutCommande.EnAttente => ("bg-yellow-100 text-yellow-800", "En attente"),
+                            GestionCantine.Models.StatutCommande.Annulee => ("bg-red-100 text-red-800", "Annulée"),
+                            _ => ("bg-gray-100 text-gray-600", "—")
+                        };
+                        <tr>
+                            <td class="py-2 text-gray-800">@c.Enfant?.NomComplet</td>
+                            <td class="py-2 text-gray-500">@c.DateCommande.ToString("dd/MM/yyyy")</td>
+                            <td class="py-2 text-gray-800">@c.Montant.ToString("F2") Dh</td>
+                            <td class="py-2">
+                                <span class="px-2 py-0.5 rounded-full text-xs font-medium @cls2">@lbl</span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p class="text-sm text-gray-400 text-center py-6">Aucune commande pour ce repas.</p>
+        }
+    </div>
+</div>

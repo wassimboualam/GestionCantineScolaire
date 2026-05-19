@@ -1,0 +1,89 @@
+﻿@model IEnumerable<GestionCantine.Models.Repas>
+@{
+    ViewData["Title"] = "Repas";
+}
+
+<div class="flex items-center justify-between mb-6">
+    <div>
+        <h1 class="text-2xl font-semibold text-gray-800">Repas</h1>
+        <p class="text-sm text-gray-500 mt-0.5">@Model.Count() repas enregistrés</p>
+    </div>
+    <a href="/Repas/Create"
+       class="bg-cantine-500 hover:bg-cantine-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
+        + Nouveau repas
+    </a>
+</div>
+
+<div class="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+    <table class="w-full text-sm">
+        <thead class="bg-gray-50 border-b border-gray-200">
+            <tr>
+                <th class="text-left px-4 py-3 font-medium text-gray-600">Repas</th>
+                <th class="text-left px-4 py-3 font-medium text-gray-600">Date</th>
+                <th class="text-left px-4 py-3 font-medium text-gray-600">Prix</th>
+                <th class="text-left px-4 py-3 font-medium text-gray-600">Fournisseur</th>
+                <th class="text-left px-4 py-3 font-medium text-gray-600">Statut</th>
+                <th class="px-4 py-3"></th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+            @foreach (var repas in Model)
+            {
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-4 py-3">
+                        <div class="font-medium text-gray-800">@repas.Nom</div>
+                        @if (!string.IsNullOrEmpty(repas.Description))
+                        {
+                            <div class="text-xs text-gray-400">@repas.Description</div>
+                        }
+                    </td>
+                    <td class="px-4 py-3 text-gray-600">@repas.DateRepas.ToString("dd/MM/yyyy")</td>
+                    <td class="px-4 py-3 font-medium text-gray-800">@repas.Prix.ToString("F2") Dh</td>
+                    <td class="px-4 py-3 text-gray-600">@repas.Fournisseur?.Nom</td>
+                    <td class="px-4 py-3">
+                        @{
+                            var (cls, label) = repas.Statut switch
+                            {
+                                GestionCantine.Models.StatutRepas.Disponible => ("bg-green-100 text-green-800", "Disponible"),
+                                GestionCantine.Models.StatutRepas.Indisponible => ("bg-red-100 text-red-800", "Indisponible"),
+                                GestionCantine.Models.StatutRepas.Programme => ("bg-yellow-100 text-yellow-800", "Programmé"),
+                                _ => ("bg-gray-100 text-gray-600", "—")
+                            };
+                        }
+                        <span class="px-2 py-0.5 rounded-full text-xs font-medium @cls">@label</span>
+                    </td>
+                    <td class="px-4 py-3">
+                        <div class="flex items-center gap-2 justify-end">
+                            <a href="/Repas/Details/@repas.Id"
+                               class="text-xs px-2.5 py-1 rounded border border-gray-200 hover:bg-gray-100 transition">
+                                Détails
+                            </a>
+                            <a href="/Repas/Edit/@repas.Id"
+                               class="text-xs px-2.5 py-1 rounded border border-blue-200 text-blue-600 hover:bg-blue-50 transition">
+                                Modifier
+                            </a>
+                            @if (repas.Statut == GestionCantine.Models.StatutRepas.Disponible)
+                            {
+                                <a href="/Repas/Commander/@repas.Id"
+                                   class="text-xs px-2.5 py-1 rounded border border-cantine-200 text-cantine-700 hover:bg-cantine-50 transition">
+                                    Commander
+                                </a>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-12 text-gray-400">
+            <div class="text-4xl mb-2"> </div>
+            <p class="text-sm">Aucun repas enregistré.</p>
+            <a href="/Repas/Create" class="text-cantine-500 text-sm hover:underline mt-1 inline-block">
+                Ajouter le premier repas →
+            </a>
+        </div>
+    }
+</div>

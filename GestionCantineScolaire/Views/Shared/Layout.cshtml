@@ -1,0 +1,75 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Cantine Scolaire</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+        theme: {
+        extend: {
+        colors: {
+        cantine: { 50:'#E1F5EE', 100:'#9FE1CB', 500:'#1D9E75', 700:'#0F6E56', 900:'#04342C' }
+        }
+        }
+        }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 text-gray-900 min-h-screen">
+
+    <!-- Navbar -->
+    <nav class="bg-cantine-700 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 flex items-center justify-between h-14">
+            <a href="/" class="font-semibold text-lg tracking-tight flex items-center gap-2">
+                🍽️ CantineApp
+            </a>
+            <div class="flex items-center gap-1 text-sm">
+                <a href="/Enfant" class="px-3 py-1.5 rounded hover:bg-cantine-500 transition">Enfants</a>
+                <a href="/Repas" class="px-3 py-1.5 rounded hover:bg-cantine-500 transition">Repas</a>
+                <a href="/Commande" class="px-3 py-1.5 rounded hover:bg-cantine-500 transition">Commandes</a>
+                <a href="/Fournisseur" class="px-3 py-1.5 rounded hover:bg-cantine-500 transition">Fournisseurs</a>
+                <a href="/Parent" class="px-3 py-1.5 rounded hover:bg-cantine-500 transition">Parents</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Toast TempData -->
+    @if (TempData["Success"] != null)
+    {
+        <div id="toast-success"
+             class="fixed top-4 right-4 z-50 flex items-center gap-3 bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg shadow-lg max-w-sm">
+            <span class="text-green-500 text-xl">✓</span>
+            <span class="text-sm">@TempData["Success"]</span>
+            <button onclick="document.getElementById('toast-success').remove()" class="ml-auto text-green-400 hover:text-green-600">✕</button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div id="toast-error"
+             class="fixed top-4 right-4 z-50 flex items-center gap-3 bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg shadow-lg max-w-sm">
+            <span class="text-red-500 text-xl">✕</span>
+            <span class="text-sm">@TempData["Error"]</span>
+            <button onclick="document.getElementById('toast-error').remove()" class="ml-auto text-red-400 hover:text-red-600">✕</button>
+        </div>
+    }
+
+    <!-- Contenu principal -->
+    <main class="max-w-7xl mx-auto px-4 py-6">
+        @RenderBody()
+    </main>
+
+    <!-- Auto-hide toast après 4 secondes -->
+    <script>
+        setTimeout(() => {
+        ['toast-success','toast-error'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.remove();
+        });
+        }, 4000);
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

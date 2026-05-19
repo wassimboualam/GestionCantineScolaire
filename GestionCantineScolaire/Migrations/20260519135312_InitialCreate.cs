@@ -179,8 +179,8 @@ namespace GestionCantineScolaire.Migrations
                 columns: new[] { "Id", "DateRepas", "Description", "FournisseurId", "Nom", "Prix", "Statut" },
                 values: new object[,]
                 {
-                    { 1, new DateTime(2026, 5, 16, 0, 0, 0, 0, DateTimeKind.Local), null, 1, "Poulet rôti + riz", 25m, 0 },
-                    { 2, new DateTime(2026, 5, 17, 0, 0, 0, 0, DateTimeKind.Local), null, 2, "Tajine légumes", 22m, 2 }
+                    { 1, new DateTime(2026, 5, 19, 0, 0, 0, 0, DateTimeKind.Local), null, 1, "Poulet rôti + riz", 25m, 0 },
+                    { 2, new DateTime(2026, 5, 20, 0, 0, 0, 0, DateTimeKind.Local), null, 2, "Tajine légumes", 22m, 2 }
                 });
 
             migrationBuilder.InsertData(

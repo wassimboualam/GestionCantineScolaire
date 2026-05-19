@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace GestionCantineScolaire.Migrations
 {
     [DbContext(typeof(CantineDbContext))]
-    [Migration("20260516120404_InitialCreate")]
+    [Migration("20260519135312_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -316,7 +316,7 @@ namespace GestionCantineScolaire.Migrations
                         new
                         {
                             Id = 1,
-                            DateRepas = new DateTime(2026, 5, 16, 0, 0, 0, 0, DateTimeKind.Local),
+                            DateRepas = new DateTime(2026, 5, 19, 0, 0, 0, 0, DateTimeKind.Local),
                             FournisseurId = 1,
                             Nom = "Poulet rôti + riz",
                             Prix = 25m,
@@ -325,7 +325,7 @@ namespace GestionCantineScolaire.Migrations
                         new
                         {
                             Id = 2,
-                            DateRepas = new DateTime(2026, 5, 17, 0, 0, 0, 0, DateTimeKind.Local),
+                            DateRepas = new DateTime(2026, 5, 20, 0, 0, 0, 0, DateTimeKind.Local),
                             FournisseurId = 2,
                             Nom = "Tajine légumes",
                             Prix = 22m,

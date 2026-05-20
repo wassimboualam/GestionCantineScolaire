@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+using Newtonsoft.Json;
 using ObjectDumper;
 
 namespace GestionCantineScolaire.Utilities;
@@ -11,4 +13,9 @@ class ConsoleUtils
             Dumper.Dump(ValueToShow, name, writer);
         }
     } 
+
+    public static string Dump(object obj)
+    {
+        return JsonConvert.SerializeObject(obj);
+    }
 }

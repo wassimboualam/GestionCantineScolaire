@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using GestionCantine.Data;
 using GestionCantine.Models;
-using ObjectDumper;
 using GestionCantineScolaire.Utilities;
 
 namespace GestionCantine.Controllers
@@ -50,12 +49,9 @@ namespace GestionCantine.Controllers
                     }).ToListAsync(),
                 "Id", "Label");
 
-            ViewBag.Repas = new SelectList(
-                await _context.Repas
-                    .Where(r => r.Statut == StatutRepas.Disponible)
-                    .Select(r => new Dictionary<string, object> { {"Id", r.Id}, {"Text", r.Nom+" | " +r.Prix+" dh"} })
-                    .ToListAsync(),
-                "Id", "Text");
+            ViewBag.Repas =_context.Repas
+                .Where(r => r.Statut == StatutRepas.Disponible)
+                .ToList();
 
             var commande = new Commande { DateCommande = DateTime.Today };
 
@@ -78,58 +74,59 @@ namespace GestionCantine.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Commande commande)
         {
-            ConsoleUtils.Dump(commande, "commande");
+            Console.WriteLine(ConsoleUtils.Dump(commande));
 
 
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                // Règle 1: repas doit être disponible
-                var repas = await _context.Repas.FindAsync(commande.RepasId);
-                if (repas == null || repas.Statut != StatutRepas.Disponible)
-                {
-                    ModelState.AddModelError("RepasId", "Ce repas n'est pas disponible.");
-                    await RechargerViewBags(commande);
-                    return View(commande);
-                }
-
-                // Règle 2: solde suffisant
-                var compte = await _context.Comptes
-                    .FirstOrDefaultAsync(c => c.EnfantId == commande.EnfantId);
-
-                if (compte == null)
-                {
-                    ModelState.AddModelError("EnfantId", "Cet enfant n'a pas de compte actif.");
-                    await RechargerViewBags(commande);
-                    return View(commande);
-                }
-
-                if (compte.Solde < repas.Prix)
-                {
-                    ModelState.AddModelError("",
-                        $"Solde insuffisant. Solde: {compte.Solde} Dh — Prix: {repas.Prix} Dh.");
-                    await RechargerViewBags(commande);
-                    return View(commande);
-                }
-
-                // Règle 3: montant = prix du repas (fixé automatiquement)
-                commande.Montant = repas.Prix;
-                commande.DateCommande = DateTime.Today;
-                commande.Statut = StatutCommande.Payee;
-
-                // Règle 4: débiter le solde
-                compte.Solde -= repas.Prix;
-                _context.Comptes.Update(compte);
-
-                _context.Commandes.Add(commande);
-                await _context.SaveChangesAsync();
-
-                TempData["Success"] = $"Commande enregistrée! Nouveau solde: {compte.Solde} Dh.";
-                return RedirectToAction(nameof(Index));
+                ViewBag.HasFailed = true;
+                await RechargerViewBags(commande);
+                return View(commande);
             }
 
-            ViewBag.HasFailed = true;
-            await RechargerViewBags(commande);
-            return View(commande);
+            // Règle 1: repas doit être disponible
+            var repas = await _context.Repas.FindAsync(commande.RepasId);
+            if (repas == null || repas.Statut != StatutRepas.Disponible)
+            {
+                ModelState.AddModelError("RepasId", "Ce repas n'est pas disponible.");
+                await RechargerViewBags(commande);
+                return View(commande);
+            }
+
+            // Règle 2: solde suffisant
+            var compte = await _context.Comptes
+                .FirstOrDefaultAsync(c => c.EnfantId == commande.EnfantId);
+
+            if (compte == null)
+            {
+                ModelState.AddModelError("EnfantId", "Cet enfant n'a pas de compte actif.");
+                await RechargerViewBags(commande);
+                return View(commande);
+            }
+
+            if (compte.Solde < repas.Prix)
+            {
+                ModelState.AddModelError("",
+                    $"Solde insuffisant. Solde: {compte.Solde} Dh — Prix: {repas.Prix} Dh.");
+                await RechargerViewBags(commande);
+                return View(commande);
+            }
+
+            // Règle 3: montant = prix du repas (fixé automatiquement)
+            commande.Montant = repas.Prix;
+            commande.DateCommande = DateTime.Today;
+            commande.Statut = StatutCommande.Payee;
+
+            // Règle 4: débiter le solde
+            compte.Solde -= repas.Prix;
+            _context.Comptes.Update(compte);
+
+            _context.Commandes.Add(commande);
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = $"Commande enregistrée! Nouveau solde: {compte.Solde} Dh.";
+            return RedirectToAction(nameof(Index));
+
         }
 
         // ── ANNULER 
@@ -197,11 +194,9 @@ namespace GestionCantine.Controllers
                     }).ToListAsync(),
                 "Id", "Label", commande.EnfantId);
 
-            ViewBag.Repas = new SelectList(
-                await _context.Repas
-                    .Where(r => r.Statut == StatutRepas.Disponible)
-                    .ToListAsync(),
-                "Id", "Nom", commande.RepasId);
+            ViewBag.Repas =_context.Repas
+                .Where(r => r.Statut == StatutRepas.Disponible)
+                .ToList();
         }
     }
 }
